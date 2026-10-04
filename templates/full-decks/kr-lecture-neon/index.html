@@ -556,8 +556,9 @@ table.tight th{font-size:22px}
 </div>
 <div id="pbar"></div>
 <div id="hud">1 / 1</div>
-<div id="help">← → 이동 · O 전체보기 · F 전체화면</div>
-<button id="pbtn" data-noclick title="발표자 화면을 별도 창으로 엽니다 (단축키 S)">발표자 화면 <b>S</b></button>
+<!-- 강사용 조작 UI: 수강생·프로젝터에 노출되면 안 되므로 기본 숨김. 키(← → · O · F · S)는 그대로 동작한다. 강사가 보고 싶으면 hidden/display 제거 -->
+<div id="help" hidden style="display:none">← → 이동 · O 전체보기 · F 전체화면</div>
+<button id="pbtn" data-noclick hidden style="display:none" title="발표자 화면을 별도 창으로 엽니다 (단축키 S)">발표자 화면 <b>S</b></button>
 <div id="ov"><h4>전체 슬라이드 — 클릭하면 이동합니다</h4><div id="ovg"></div></div>
 <script>
 (function(){

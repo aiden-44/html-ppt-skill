@@ -147,7 +147,17 @@ Only after those are clear, scaffold the deck and start writing.
   `<p>` / `<span>` elements on the slide. The `.notes` class is `display:none`
   by default — it only appears in the S overlay. Slides should contain ONLY
   audience-facing content (titles, bullet points, data, charts, images).
-
+- **Operator chrome must be HIDDEN by default, not just unobtrusive.** The
+  keyboard-hint bar (`#help`, e.g. "← → 이동 · O 전체보기 · F 전체화면") and the
+  presenter-mode button (`#pbtn`, "발표자 화면 S") are instructions for the
+  *speaker*. On a projector or a shared screen the audience sees them, and they
+  read as clutter the presenter forgot to remove. Ship them with
+  `hidden style="display:none"` and keep the key handlers (← → / O / F / S)
+  fully functional — the speaker knows the keys; the room does not need to.
+  The same rule applies to anything else addressed to whoever is driving the
+  deck. Only the slide-number HUD (`#hud`) stays visible, because it serves the
+  audience ("어디까지 왔나"), not the operator. If the speaker wants the hints
+  back on a rehearsal copy, they remove the two attributes.
 ## Writing guide
 
 See [references/authoring-guide.md](references/authoring-guide.md) for a
