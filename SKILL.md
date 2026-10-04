@@ -158,6 +158,70 @@ Only after those are clear, scaffold the deck and start writing.
   deck. Only the slide-number HUD (`#hud`) stays visible, because it serves the
   audience ("어디까지 왔나"), not the operator. If the speaker wants the hints
   back on a rehearsal copy, they remove the two attributes.
+- **16:9 is locked at every window size (letterbox). Never ship a deck that
+  only fills one window size.** Design at **1920×1080 px** and let the stage
+  scale: `assets/base.css` makes `.deck` a fixed 1920×1080 box centred with
+  `transform: translate(-50%,-50%) scale(var(--deck-scale))`, and `runtime.js`
+  sets `--deck-scale = min(innerWidth/1920, innerHeight/1080)` on load and
+  resize. Consequences:
+  - Size type, padding and gaps in **px against 1920×1080** — never `vw`/`vh`/
+    `vmin` inside slides (they track the window, not the stage, and break the
+    ratio). Window-relative units are allowed only for decoration outside `.deck`.
+  - Any deck that does **not** use `base.css`/`runtime.js` (inlined single-file
+    decks, `kr-lecture-neon`, fixed 1280×720 print decks) must carry the same
+    two pieces itself — a `@media screen` block that centres the fixed-size
+    slide with `transform: translate(-50%,-50%) scale(var(--s))` plus a
+    `resize` listener that sets `--s = min(innerWidth/W, innerHeight/H)`.
+    `@media print` keeps the slide at its original size.
+  - **Verify before handing over**: open the deck in a wide window and in a
+    narrow/tall window — the slide must stay 16:9, centred, unclipped, with no
+    scrollbar, and `document.querySelectorAll('.slide')` must show no
+    `scrollHeight > clientHeight`. A fixed `width:1280px;height:720px` slide
+    with no screen scaling sticks to the top-left on big screens and is clipped
+    on laptops — this shipped once (2026-10, 강서양천 7급 deck) and is the bug
+    this rule exists to prevent.
+- **The cover (slide 1) carries only the title and the organisation name.**
+  No date, no duration ("60분", "4시간"), no audience ("5급 이상", "7급"),
+  no speaker name, no pills/tag rows, no year in the kicker. When the schedule
+  or audience changes, every one of those becomes a correction, and the deck
+  can't be reused for another cohort or agency. Put that information in the
+  speaker's lecture plan / `<aside class="notes">`, not on the slide. A
+  subtitle is allowed only if it stays true regardless of when or for whom the
+  talk is given. The template `templates/single-page/cover.html` shows a
+  generic keynote cover with pills and a dated footer — **strip those** when
+  using it for a lecture deck.
+- **No footer or corner label carrying the audience, course name, date or
+  other detail on any slide.** `.deck-footer`/`.deck-header` lines like
+  "중학교 행정실 7급 · AI 행정업무 개선" or "교육연수원 · 강사명" are too small
+  to read from the room and only add noise. Keep the bottom of the slide empty
+  except the slide number (`.slide-number`/HUD). Chapter wayfinding is done by
+  the chapter colour (top bar) and the chapter cover, not by footer text.
+- **The first slide of every chapter gets a rich, eye-catching animation — every
+  deck, by default.** The deck cover, each chapter cover / `section-divider`, and
+  the closing slide are where the audience must *feel* that a new part starts.
+  Body slides stay calm (at most one entry animation), chapter openers go big.
+  A chapter opener stacks **three layers**:
+  1. **Backdrop** — a `section-covers.css` layer (`fx-gear` / `fx-shrink` /
+     `fx-build` / `fx-ray` / `fx-star`) chosen to match the chapter's meaning,
+     tinted by the chapter's `--acc`.
+  2. **Live canvas FX** — one `data-fx` effect behind the title (`particle-burst`,
+     `shockwave`, `galaxy-swirl`, `constellation`, `starfield`, `orbit-ring`,
+     `firework` for the closing, `knowledge-graph`/`neural-net` for AI chapters).
+     Include `assets/animations/fx-runtime.js`; it starts on slide enter and
+     stops on leave.
+  3. **Title entry** — `data-anim` on the big chapter number and title
+     (`zoom-pop`, `blur-in`, `glitch-in`, `neon-glow`, `stagger-list` for the
+     chapter TOC), staggered 150–300 ms so the elements land in sequence.
+  Rules: one distinct palette per chapter (the animation uses that chapter's
+  accent); keep text readable over the FX (FX at `z-index:0`, content above,
+  dim the canvas to ~0.35–0.6 opacity if it competes); **never animate body
+  text that the audience must read while you talk**; leave
+  `prefers-reduced-motion` handling intact. Inlined single-file decks that
+  cannot load `assets/` must inline equivalent CSS keyframes for the opener —
+  lift them from `templates/full-decks/kr-lecture-neon/` (5 cover animations).
+  Check: step to each chapter opener and confirm the effect actually runs (a
+  canvas that never starts is the usual failure — missing `fx-runtime.js`).
+
 ## Writing guide
 
 See [references/authoring-guide.md](references/authoring-guide.md) for a
