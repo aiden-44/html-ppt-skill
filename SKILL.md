@@ -20,9 +20,10 @@ One command, no build. Pure static HTML/CSS/JS with only CDN webfonts.
 ## What the skill gives you
 
 - **36 themes** (`assets/themes/*.css`) — minimal-white, editorial-serif, soft-pastel, sharp-mono, arctic-cool, sunset-warm, catppuccin-latte/mocha, dracula, tokyo-night, nord, solarized-light, gruvbox-dark, rose-pine, neo-brutalism, glassmorphism, bauhaus, swiss-grid, terminal-green, xiaohongshu-white, rainbow-gradient, aurora, blueprint, memphis-pop, cyberpunk-neon, y2k-chrome, retro-tv, japanese-minimal, vaporwave, midcentury, corporate-clean, academic-paper, news-broadcast, pitch-deck-vc, magazine-bold, engineering-whiteprint
-- **15 full-deck templates** (`templates/full-decks/<name>/`) — complete multi-slide decks with scoped `.tpl-<name>` CSS. 8 extracted from real-world decks (xhs-white-editorial, graphify-dark-graph, knowledge-arch-blueprint, hermes-cyber-terminal, obsidian-claude-gradient, testing-safety-alert, xhs-pastel-card, dir-key-nav-minimal), 7 scenario scaffolds (pitch-deck, product-launch, tech-sharing, weekly-report, xhs-post 3:4, course-module, **presenter-mode-reveal** — 演讲者模式专用)
+- **16 full-deck templates** (`templates/full-decks/<name>/`) — complete multi-slide decks with scoped `.tpl-<name>` CSS. 8 extracted from real-world decks (xhs-white-editorial, graphify-dark-graph, knowledge-arch-blueprint, hermes-cyber-terminal, obsidian-claude-gradient, testing-safety-alert, xhs-pastel-card, dir-key-nav-minimal), 8 scenario scaffolds (pitch-deck, product-launch, tech-sharing, weekly-report, xhs-post 3:4, course-module, **presenter-mode-reveal** — 演讲者模式专用, **kr-lecture-neon** — 한국어 연수·강의용 대형 텍스트)
 - **31 layouts** (`templates/single-page/*.html`) with realistic demo data
 - **27 CSS animations** (`assets/animations/animations.css`) via `data-anim`
+- **5 section-cover animations** (`assets/animations/section-covers.css`) — gear / shrink / build / ray / star, CSS-only chapter transitions for long decks
 - **20 canvas FX animations** (`assets/animations/fx/*.js`) via `data-fx` — particle-burst, confetti-cannon, firework, starfield, matrix-rain, knowledge-graph (force-directed), neural-net (pulses), constellation, orbit-ring, galaxy-swirl, word-cascade, letter-explode, chain-react, magnetic-field, data-stream, gradient-blob, sparkle-trail, shockwave, typewriter-multi, counter-explosion
 - **Keyboard runtime** (`assets/runtime.js`) — arrows, T (theme), A (anim), F/O, **S (presenter mode: magnetic-card popup with CURRENT / NEXT / SCRIPT / TIMER cards)**, N (notes drawer), R (reset timer in presenter)
 - **FX runtime** (`assets/animations/fx-runtime.js`) — auto-inits `[data-fx]` on slide enter, cleans up on leave
@@ -76,6 +77,7 @@ tasteful default and confirm.
    - 小红书图文 → `xiaohongshu-white`, `soft-pastel`, `rainbow-gradient`,
      `magazine-bold`
    - Academic / report → `academic-paper`, `editorial-serif`, `minimal-white`
+   - 한국어 연수 / 강의 (large room) → full-deck `kr-lecture-neon` (→ references/kr-lecture-decks.md)
    - Edgy / cyber / launch → `cyberpunk-neon`, `vaporwave`, `y2k-chrome`,
      `neo-brutalism`
 3. **Starting point.** One of the 14 full-deck templates, or scratch? Point
@@ -145,6 +147,80 @@ Only after those are clear, scaffold the deck and start writing.
   `<p>` / `<span>` elements on the slide. The `.notes` class is `display:none`
   by default — it only appears in the S overlay. Slides should contain ONLY
   audience-facing content (titles, bullet points, data, charts, images).
+- **Operator chrome must be HIDDEN by default, not just unobtrusive.** The
+  keyboard-hint bar (`#help`, e.g. "← → 이동 · O 전체보기 · F 전체화면") and the
+  presenter-mode button (`#pbtn`, "발표자 화면 S") are instructions for the
+  *speaker*. On a projector or a shared screen the audience sees them, and they
+  read as clutter the presenter forgot to remove. Ship them with
+  `hidden style="display:none"` and keep the key handlers (← → / O / F / S)
+  fully functional — the speaker knows the keys; the room does not need to.
+  The same rule applies to anything else addressed to whoever is driving the
+  deck. Only the slide-number HUD (`#hud`) stays visible, because it serves the
+  audience ("어디까지 왔나"), not the operator. If the speaker wants the hints
+  back on a rehearsal copy, they remove the two attributes.
+- **16:9 is locked at every window size (letterbox). Never ship a deck that
+  only fills one window size.** Design at **1920×1080 px** and let the stage
+  scale: `assets/base.css` makes `.deck` a fixed 1920×1080 box centred with
+  `transform: translate(-50%,-50%) scale(var(--deck-scale))`, and `runtime.js`
+  sets `--deck-scale = min(innerWidth/1920, innerHeight/1080)` on load and
+  resize. Consequences:
+  - Size type, padding and gaps in **px against 1920×1080** — never `vw`/`vh`/
+    `vmin` inside slides (they track the window, not the stage, and break the
+    ratio). Window-relative units are allowed only for decoration outside `.deck`.
+  - Any deck that does **not** use `base.css`/`runtime.js` (inlined single-file
+    decks, `kr-lecture-neon`, fixed 1280×720 print decks) must carry the same
+    two pieces itself — a `@media screen` block that centres the fixed-size
+    slide with `transform: translate(-50%,-50%) scale(var(--s))` plus a
+    `resize` listener that sets `--s = min(innerWidth/W, innerHeight/H)`.
+    `@media print` keeps the slide at its original size.
+  - **Verify before handing over**: open the deck in a wide window and in a
+    narrow/tall window — the slide must stay 16:9, centred, unclipped, with no
+    scrollbar, and `document.querySelectorAll('.slide')` must show no
+    `scrollHeight > clientHeight`. A fixed `width:1280px;height:720px` slide
+    with no screen scaling sticks to the top-left on big screens and is clipped
+    on laptops — this shipped once (2026-10, 강서양천 7급 deck) and is the bug
+    this rule exists to prevent.
+- **The cover (slide 1) carries only the title and the organisation name.**
+  No date, no duration ("60분", "4시간"), no audience ("5급 이상", "7급"),
+  no speaker name, no pills/tag rows, no year in the kicker. When the schedule
+  or audience changes, every one of those becomes a correction, and the deck
+  can't be reused for another cohort or agency. Put that information in the
+  speaker's lecture plan / `<aside class="notes">`, not on the slide. A
+  subtitle is allowed only if it stays true regardless of when or for whom the
+  talk is given. The template `templates/single-page/cover.html` shows a
+  generic keynote cover with pills and a dated footer — **strip those** when
+  using it for a lecture deck.
+- **No footer or corner label carrying the audience, course name, date or
+  other detail on any slide.** `.deck-footer`/`.deck-header` lines like
+  "중학교 행정실 7급 · AI 행정업무 개선" or "교육연수원 · 강사명" are too small
+  to read from the room and only add noise. Keep the bottom of the slide empty
+  except the slide number (`.slide-number`/HUD). Chapter wayfinding is done by
+  the chapter colour (top bar) and the chapter cover, not by footer text.
+- **The first slide of every chapter gets a rich, eye-catching animation — every
+  deck, by default.** The deck cover, each chapter cover / `section-divider`, and
+  the closing slide are where the audience must *feel* that a new part starts.
+  Body slides stay calm (at most one entry animation), chapter openers go big.
+  A chapter opener stacks **three layers**:
+  1. **Backdrop** — a `section-covers.css` layer (`fx-gear` / `fx-shrink` /
+     `fx-build` / `fx-ray` / `fx-star`) chosen to match the chapter's meaning,
+     tinted by the chapter's `--acc`.
+  2. **Live canvas FX** — one `data-fx` effect behind the title (`particle-burst`,
+     `shockwave`, `galaxy-swirl`, `constellation`, `starfield`, `orbit-ring`,
+     `firework` for the closing, `knowledge-graph`/`neural-net` for AI chapters).
+     Include `assets/animations/fx-runtime.js`; it starts on slide enter and
+     stops on leave.
+  3. **Title entry** — `data-anim` on the big chapter number and title
+     (`zoom-pop`, `blur-in`, `glitch-in`, `neon-glow`, `stagger-list` for the
+     chapter TOC), staggered 150–300 ms so the elements land in sequence.
+  Rules: one distinct palette per chapter (the animation uses that chapter's
+  accent); keep text readable over the FX (FX at `z-index:0`, content above,
+  dim the canvas to ~0.35–0.6 opacity if it competes); **never animate body
+  text that the audience must read while you talk**; leave
+  `prefers-reduced-motion` handling intact. Inlined single-file decks that
+  cannot load `assets/` must inline equivalent CSS keyframes for the opener —
+  lift them from `templates/full-decks/kr-lecture-neon/` (5 cover animations).
+  Check: step to each chapter opener and confirm the effect actually runs (a
+  canvas that never starts is the usual failure — missing `fx-runtime.js`).
 
 ## Writing guide
 
@@ -158,7 +234,8 @@ Chinese + English deck, and how to export.
 - [references/themes.md](references/themes.md) — all 36 themes with when-to-use.
 - [references/layouts.md](references/layouts.md) — all 31 layout types.
 - [references/animations.md](references/animations.md) — 27 CSS + 20 canvas FX animations.
-- [references/full-decks.md](references/full-decks.md) — all 15 full-deck templates.
+- [references/full-decks.md](references/full-decks.md) — all 16 full-deck templates.
+- [references/kr-lecture-decks.md](references/kr-lecture-decks.md) — **한국어 연수·강의용 덱** (large room / hundreds-on-Zoom): Korean line breaking, back-row sizing, chapter colour wayfinding, chart pitfalls, print-to-PDF, presenter window.
 - [references/presenter-mode.md](references/presenter-mode.md) — **演讲者模式 + 逐字稿编写指南（技术分享/演讲必看）**.
 - [references/authoring-guide.md](references/authoring-guide.md) — full workflow.
 
@@ -176,6 +253,7 @@ html-ppt/
 │   └── animations/
 │       ├── animations.css   (27 named CSS entry animations)
 │       ├── fx-runtime.js    (auto-init [data-fx] on slide enter)
+│       ├── section-covers.css (5 CSS-only chapter-cover animations)
 │       └── fx/*.js          (20 canvas FX modules: particles/graph/fireworks…)
 ├── templates/
 │   ├── deck.html                  (minimal 6-slide starter)

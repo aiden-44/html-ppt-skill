@@ -44,6 +44,13 @@ code,kbd,pre,samp{font-family:var(--font-mono)}
 
 /* ================= SLIDE SYSTEM ================= */
 .deck{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+/* 16:9 stage — design resolution 1920×1080, scaled to fit the window with the
+   aspect ratio locked (letterbox). runtime.js sets --deck-scale on load/resize. */
+@media screen{
+  html,body{height:100%;overflow:hidden}
+  .deck{position:fixed;left:50%;top:50%;width:1920px;height:1080px;
+    transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:center}
+}
 .slide{
   position:absolute;inset:0;
   display:flex;flex-direction:column;justify-content:center;

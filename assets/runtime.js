@@ -40,6 +40,17 @@
   ready(function () {
     const deck = document.querySelector('.deck');
     if (!deck) return;
+
+    /* 16:9 stage fit — the deck is laid out at 1920×1080 and scaled to the
+     * largest size that fits the window, so the aspect ratio never changes
+     * when the window grows or shrinks (letterbox). See base.css SLIDE SYSTEM. */
+    function fitStage() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      document.documentElement.style.setProperty('--deck-scale', s);
+    }
+    fitStage();
+    window.addEventListener('resize', fitStage);
+
     const slides = Array.from(deck.querySelectorAll('.slide'));
     if (!slides.length) return;
 
